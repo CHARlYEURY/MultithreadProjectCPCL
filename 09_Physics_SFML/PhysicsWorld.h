@@ -10,6 +10,7 @@
 #include "ContactSolver.h"
 #include "MaterialLibrary.h"
 #include "PhysicsTypes.h"
+#include <thread>
 
 using namespace std;
 

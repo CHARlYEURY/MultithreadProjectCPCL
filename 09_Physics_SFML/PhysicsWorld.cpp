@@ -104,14 +104,17 @@ void PhysicsWorld::Step(const float _deltaTime, const MouseInput& _mouse, FrameP
 		}
 		{
 			StageScope _scope(_profile, "Broad phase");
+			//std::jthread(&CollisionDetector::BroadPhase, &detector, bodies, pegCount);
 			detector.BroadPhase(bodies, pegCount);
 		}
 		{
 			StageScope _scope(_profile, "Narrow phase");
+			//std::jthread(&CollisionDetector::NarrowPhase, &detector, bodies, _subDeltaTime);
 			detector.NarrowPhase(bodies, _subDeltaTime);
 		}
 		{
 			StageScope _scope(_profile, "Solveur");
+			//std::jthread(&CollisionDetector::GetContacts, &detector, bodies, &PhysicsSettings::solverIterations, &settings);
 			solver.Solve(detector.GetContacts(), bodies, settings.solverIterations);
 		}
 		{

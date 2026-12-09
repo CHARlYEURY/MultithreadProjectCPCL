@@ -17,6 +17,16 @@ CollisionDetector::CollisionDetector(const PhysicsSettings& _settings)
 	grid.Configure(settings.worldWidth, settings.worldHeight, 2.0f * max(settings.maxRadius, settings.pegRadius));
 }
 
+
+void CollisionDetector::verifAbs(const Body& _body, const Body& _otherBody, const float& _reach, int _index, int _other )
+{
+	if (abs(_body.position.x - _otherBody.position.x) < _reach && abs(_body.position.y - _otherBody.position.y) < _reach)
+	{
+		std::lock_guard<std::mutex> lock(pairsMutex);
+		pairs.push_back({ _index, _other }); // Un seul vector pour toutes les paires
+	}
+}
+
 void CollisionDetector::BroadPhase(const vector<Body>& _bodies, const int _firstMoving)
 {
 	grid.Build(static_cast<int>(_bodies.size()), [&_bodies](const int _index) { return _bodies[_index].position; });
@@ -47,6 +57,8 @@ void CollisionDetector::BroadPhase(const vector<Body>& _bodies, const int _first
 					{
 						pairs.push_back({ _index, _other }); // Un seul vector pour toutes les paires
 					}
+
+					//std::jthread(&CollisionDetector::verifAbs, this, std::cref(_body), std::cref(_otherBody), _reach, _index, _other);
 				}
 			}
 		}

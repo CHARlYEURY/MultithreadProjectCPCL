@@ -4,6 +4,8 @@
 
 #include "../Common/UniformGrid.h"
 #include "PhysicsTypes.h"
+#include <thread>
+#include <mutex>
 
 using namespace std;
 
@@ -21,6 +23,8 @@ public:
 	void BroadPhase(const vector<Body>& _bodies, const int _firstMoving);
 	void NarrowPhase(const vector<Body>& _bodies, const float _subDeltaTime);
 
+	void verifAbs(const Body& _body, const Body& _otherBody, const float& _reach, int _index, int _other);
+
 	vector<Contact>& GetContacts()
 	{
 		return contacts;
@@ -36,4 +40,5 @@ private:
 	UniformGrid grid; // Taille de cellule = diamètre du plus gros corps : deux corps en contact sont dans des cellules voisines
 	vector<Pair> pairs;
 	vector<Contact> contacts;
+	std::mutex pairsMutex;
 };
