@@ -151,6 +151,7 @@
     <ClCompile Include="PhysicsWorld.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\Common\ThreadPool.h" />
     <ClInclude Include="BodyRenderer.h" />
     <ClInclude Include="CollisionDetector.h" />
     <ClInclude Include="ContactSolver.h" />

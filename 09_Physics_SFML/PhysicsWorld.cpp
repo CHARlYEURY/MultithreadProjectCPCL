@@ -96,6 +96,8 @@ void PhysicsWorld::Step(const float _deltaTime, const MouseInput& _mouse, FrameP
 	*/
 	const float _subDeltaTime = _deltaTime / settings.substeps;
 
+	
+
 	for (int _substep = 0; _substep < settings.substeps; ++_substep)
 	{
 		{
@@ -105,12 +107,20 @@ void PhysicsWorld::Step(const float _deltaTime, const MouseInput& _mouse, FrameP
 		{
 			StageScope _scope(_profile, "Broad phase");
 			//std::jthread(&CollisionDetector::BroadPhase, &detector, bodies, pegCount);
+			//for (size_t i = 0; i < 4; i++)
+			//{
+			//	std::jthread(&CollisionDetector::BroadPhase, &detector, bodies, pegCount);
+			//}
 			detector.BroadPhase(bodies, pegCount);
+
+			
+			
 		}
 		{
 			StageScope _scope(_profile, "Narrow phase");
 			//std::jthread(&CollisionDetector::NarrowPhase, &detector, bodies, _subDeltaTime);
 			detector.NarrowPhase(bodies, _subDeltaTime);
+		
 		}
 		{
 			StageScope _scope(_profile, "Solveur");

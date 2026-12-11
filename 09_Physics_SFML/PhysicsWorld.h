@@ -11,6 +11,7 @@
 #include "MaterialLibrary.h"
 #include "PhysicsTypes.h"
 #include <thread>
+#include <iostream>
 
 using namespace std;
 

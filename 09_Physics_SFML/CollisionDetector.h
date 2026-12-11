@@ -6,6 +6,7 @@
 #include "PhysicsTypes.h"
 #include <thread>
 #include <mutex>
+#include <iostream>
 
 using namespace std;
 
@@ -23,7 +24,9 @@ public:
 	void BroadPhase(const vector<Body>& _bodies, const int _firstMoving);
 	void NarrowPhase(const vector<Body>& _bodies, const float _subDeltaTime);
 
-	void verifAbs(const Body& _body, const Body& _otherBody, const float& _reach, int _index, int _other);
+	void verifAbs(const vector<Body>& _bodies, const int _firstMoving, const int _index);
+
+	void repartBody(const vector<Body>& bodys, const int MaxBodiePerList);
 
 	vector<Contact>& GetContacts()
 	{
@@ -37,8 +40,12 @@ public:
 
 private:
 	const PhysicsSettings& settings;
+	
 	UniformGrid grid; // Taille de cellule = diamètre du plus gros corps : deux corps en contact sont dans des cellules voisines
 	vector<Pair> pairs;
 	vector<Contact> contacts;
 	std::mutex pairsMutex;
+	vector <vector<Body>> listBodyLists;
+
+	bool repartDone = false;
 };

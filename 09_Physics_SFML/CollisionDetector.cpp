@@ -17,14 +17,65 @@ CollisionDetector::CollisionDetector(const PhysicsSettings& _settings)
 	grid.Configure(settings.worldWidth, settings.worldHeight, 2.0f * max(settings.maxRadius, settings.pegRadius));
 }
 
-
-void CollisionDetector::verifAbs(const Body& _body, const Body& _otherBody, const float& _reach, int _index, int _other )
+//////////// ne fonctionne pas 
+void CollisionDetector::verifAbs(const vector<Body>& _bodies, const int _firstMoving, const int _index)
 {
-	if (abs(_body.position.x - _otherBody.position.x) < _reach && abs(_body.position.y - _otherBody.position.y) < _reach)
+	const Body& _body = _bodies[_index];
+	const int _cellX = grid.CellX(grid.CellOf(_index));
+	const int _cellY = grid.CellY(grid.CellOf(_index));
+
+	for (int _y = max(_cellY - 1, 0); _y <= min(_cellY + 1, grid.GetRowCount() - 1); ++_y)
 	{
-		std::lock_guard<std::mutex> lock(pairsMutex);
-		pairs.push_back({ _index, _other }); // Un seul vector pour toutes les paires
+		for (int _x = max(_cellX - 1, 0); _x <= min(_cellX + 1, grid.GetColumnCount() - 1); ++_x)
+		{
+			const int _cell = grid.CellAt(_x, _y);
+			for (int _slot = grid.CellBegin(_cell); _slot < grid.CellEnd(_cell); ++_slot)
+			{
+				const int _other = grid.ItemAt(_slot);
+				if (_other >= _firstMoving && _other <= _index)
+				{
+					continue; // Deux corps mobiles : chaque paire une seule fois. Contre un picot : toujours
+				}
+				const Body& _otherBody = _bodies[_other];
+				const float _reach = _body.radius + _otherBody.radius;
+				if (abs(_body.position.x - _otherBody.position.x) < _reach && abs(_body.position.y - _otherBody.position.y) < _reach)
+				{
+					pairs.push_back({ _index, _other }); // Un seul vector pour toutes les paires
+					
+
+				}
+
+				//std::jthread(&CollisionDetector::verifAbs, this, std::cref(_body), std::cref(_otherBody), _reach, _index, _other);
+			}
+		}
 	}
+}
+
+void CollisionDetector::repartBody(const vector<Body>& _bodies, const int MaxBodiePerList)
+{
+	listBodyLists.clear();
+	int count = 0; 
+	const size_t bodyCount = _bodies.size();
+
+	for (size_t i = 0; i < bodyCount; i += MaxBodiePerList)
+	{
+		listBodyLists.emplace_back();
+
+		vector<Body>& currentList = listBodyLists.back();
+
+		const size_t end = min(i + MaxBodiePerList, bodyCount);
+
+		for (size_t j = i; j < end; ++j)
+		{
+			currentList.emplace_back(_bodies[j]);
+		}
+	}
+	for (size_t k = 0; k < listBodyLists.size(); k++)
+	{
+		cout << "list numero : " << k << " : " << listBodyLists[k].size() << endl;
+	}
+	cout << listBodyLists.size() << endl;
+	repartDone = true;
 }
 
 void CollisionDetector::BroadPhase(const vector<Body>& _bodies, const int _firstMoving)
@@ -33,12 +84,22 @@ void CollisionDetector::BroadPhase(const vector<Body>& _bodies, const int _first
 
 	/* Chaque corps mobile contre les corps des 9 cellules autour */
 	pairs.clear();
+	#pragma region fonctionClean
+	
+	if (!repartDone)
+	{
+		repartBody(_bodies, 5000);
+	}
+	
+	
+
 	for (int _index = _firstMoving; _index < static_cast<int>(_bodies.size()); ++_index)
 	{
 		const Body& _body = _bodies[_index];
 		const int _cellX = grid.CellX(grid.CellOf(_index));
 		const int _cellY = grid.CellY(grid.CellOf(_index));
-
+		
+	
 		for (int _y = max(_cellY - 1, 0); _y <= min(_cellY + 1, grid.GetRowCount() - 1); ++_y)
 		{
 			for (int _x = max(_cellX - 1, 0); _x <= min(_cellX + 1, grid.GetColumnCount() - 1); ++_x)
@@ -56,13 +117,22 @@ void CollisionDetector::BroadPhase(const vector<Body>& _bodies, const int _first
 					if (abs(_body.position.x - _otherBody.position.x) < _reach && abs(_body.position.y - _otherBody.position.y) < _reach)
 					{
 						pairs.push_back({ _index, _other }); // Un seul vector pour toutes les paires
+						//bodyCount += 1; 
+						
 					}
+					//const float _dx = _body.position.x - _otherBody.position.x;
+					//const float _dy = _body.position.y - _otherBody.position.y;
+					//
+					//if (_dx > -_reach && _dx < _reach && _dy > -_reach && _dy < _reach)
+					//{
+					//	pairs.push_back({ _index, _other });
+					//}
 
-					//std::jthread(&CollisionDetector::verifAbs, this, std::cref(_body), std::cref(_otherBody), _reach, _index, _other);
 				}
 			}
 		}
 	}
+	#pragma endregion
 }
 
 void CollisionDetector::NarrowPhase(const vector<Body>& _bodies, const float _subDeltaTime)
