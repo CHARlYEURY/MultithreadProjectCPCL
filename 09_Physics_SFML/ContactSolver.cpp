@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 
 namespace
 {
@@ -22,7 +23,7 @@ void ContactSolver::Solve(vector<Contact>& _contacts, vector<Body>& _bodies, con
 	}
 }
 
-void ContactSolver::SolveContact(Contact& _contact, vector<Body>& _bodies) const
+__declspec(noinline) void ContactSolver::SolveContact(Contact& _contact, vector<Body>& _bodies) const
 {
 	Body& _a = _bodies[_contact.a];
 	Body& _b = _bodies[_contact.b];
@@ -31,6 +32,8 @@ void ContactSolver::SolveContact(Contact& _contact, vector<Body>& _bodies) const
 
 	/* Impulsion normale : cumulée et jamais négative (un contact pousse, il ne tire pas) */
 	const float _normalSpeed = Dot(_b.velocity - _a.velocity, _contact.normal);
+	const sf::Vector2f _tangent(-_contact.normal.y, _contact.normal.x);
+	const float _tangentSpeed = Dot(_b.velocity - _a.velocity, _tangent);
 	const float _oldNormal = _contact.normalImpulse;
 	_contact.normalImpulse = max(0.0f, _oldNormal + _contact.normalMass * (_contact.bias - _normalSpeed));
 	const sf::Vector2f _normalImpulse = _contact.normal * (_contact.normalImpulse - _oldNormal);
@@ -39,13 +42,14 @@ void ContactSolver::SolveContact(Contact& _contact, vector<Body>& _bodies) const
 
 	/* Frottement : limité par l'impulsion normale (loi de Coulomb), coefficient moyen des deux matériaux */
 	const float _friction = sqrt(_a.material->friction * _b.material->friction);
-	const sf::Vector2f _tangent(-_contact.normal.y, _contact.normal.x);
-	const float _tangentSpeed = Dot(_b.velocity - _a.velocity, _tangent);
+	  // Dot est celui qui fais que la ligne clamp est lourde
 	const float _maxFriction = _friction * _contact.normalImpulse;
 	const float _oldTangent = _contact.tangentImpulse;
-	_contact.tangentImpulse = clamp(_oldTangent - _contact.normalMass * _tangentSpeed, -_maxFriction, _maxFriction); // clamp plus utilisé, legerment plus lourd
+	_contact.tangentImpulse = clamp(_oldTangent - _contact.normalMass * _tangentSpeed, -_maxFriction, _maxFriction); 
 	const sf::Vector2f _tangentImpulse = _tangent * (_contact.tangentImpulse - _oldTangent);
 	_a.velocity -= _tangentImpulse * _a.inverseMass;
 	_b.velocity += _tangentImpulse * _b.inverseMass;
 } 
 // destruction des shared_ptr extremement lourd
+
+// mettre des point d'arret pour verifier les valeurs car certain = 0 pour rien.
