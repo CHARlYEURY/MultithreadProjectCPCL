@@ -77,6 +77,7 @@ void PhysicsWorld::SetThreading(const bool _multithreaded, const int _threadCoun
 {
 	multithreaded = _multithreaded;
 	threadCount = _threadCount;
+	detector.SetThreadCount(multithreaded ? threadCount : 0);
 }
 
 string PhysicsWorld::GetModeLabel() const
@@ -106,15 +107,7 @@ void PhysicsWorld::Step(const float _deltaTime, const MouseInput& _mouse, FrameP
 		}
 		{
 			StageScope _scope(_profile, "Broad phase");
-			//std::jthread(&CollisionDetector::BroadPhase, &detector, bodies, pegCount);
-			//for (size_t i = 0; i < 4; i++)
-			//{
-			//	std::jthread(&CollisionDetector::BroadPhase, &detector, bodies, pegCount);
-			//}
-			detector.BroadPhase(bodies, pegCount);
-
-			
-			
+			detector.BroadPhase(bodies, pegCount);					
 		}
 		{
 			StageScope _scope(_profile, "Narrow phase");

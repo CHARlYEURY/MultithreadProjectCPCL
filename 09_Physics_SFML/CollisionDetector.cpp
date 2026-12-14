@@ -13,16 +13,47 @@ namespace
 
 CollisionDetector::CollisionDetector(const PhysicsSettings& _settings)
 	: settings(_settings)
-{
+{	
 	grid.Configure(settings.worldWidth, settings.worldHeight, 2.0f * max(settings.maxRadius, settings.pegRadius));
 }
 
 //////////// ne fonctionne pas 
-void CollisionDetector::verifAbs(const vector<Body>& _bodies, const int _firstMoving, const int _index)
+
+//void CollisionDetector::repartBody(const vector<Body>& _bodies, const int MaxBodiePerList)
+//{
+//	listBodyLists.clear();
+//	int count = 0; 
+//	const size_t bodyCount = _bodies.size();
+//
+//	for (size_t i = 0; i < bodyCount; i += MaxBodiePerList)
+//	{
+//		listBodyLists.emplace_back();
+//
+//		vector<Body>& currentList = listBodyLists.back();
+//
+//		const size_t end = min(i + MaxBodiePerList, bodyCount);
+//
+//		for (size_t j = i; j < end; ++j)
+//		{
+//			currentList.emplace_back(_bodies[j]);
+//		}
+//	}
+//	for (size_t k = 0; k < listBodyLists.size(); k++)
+//	{
+//		cout << "list numero : " << k << " : " << listBodyLists[k].size() << endl;
+//	}
+//	cout << listBodyLists.size() << endl;
+//	repartDone = true;
+//}
+
+
+// ancien broadPhase, mis dans le findPair pour le passer en lambda dans 
+void CollisionDetector::FindPairs(const vector<Body>& _bodies, const int _firstMoving, const int _index, vector<Pair>& _out) const
 {
 	const Body& _body = _bodies[_index];
 	const int _cellX = grid.CellX(grid.CellOf(_index));
 	const int _cellY = grid.CellY(grid.CellOf(_index));
+
 
 	for (int _y = max(_cellY - 1, 0); _y <= min(_cellY + 1, grid.GetRowCount() - 1); ++_y)
 	{
@@ -40,100 +71,40 @@ void CollisionDetector::verifAbs(const vector<Body>& _bodies, const int _firstMo
 				const float _reach = _body.radius + _otherBody.radius;
 				if (abs(_body.position.x - _otherBody.position.x) < _reach && abs(_body.position.y - _otherBody.position.y) < _reach)
 				{
-					pairs.push_back({ _index, _other }); // Un seul vector pour toutes les paires
-					
+					_out.push_back({ _index, _other }); // Un seul vector pour toutes les paires
+					//bodyCount += 1; 
 
 				}
-
-				//std::jthread(&CollisionDetector::verifAbs, this, std::cref(_body), std::cref(_otherBody), _reach, _index, _other);
 			}
 		}
 	}
-}
-
-void CollisionDetector::repartBody(const vector<Body>& _bodies, const int MaxBodiePerList)
-{
-	listBodyLists.clear();
-	int count = 0; 
-	const size_t bodyCount = _bodies.size();
-
-	for (size_t i = 0; i < bodyCount; i += MaxBodiePerList)
-	{
-		listBodyLists.emplace_back();
-
-		vector<Body>& currentList = listBodyLists.back();
-
-		const size_t end = min(i + MaxBodiePerList, bodyCount);
-
-		for (size_t j = i; j < end; ++j)
-		{
-			currentList.emplace_back(_bodies[j]);
-		}
-	}
-	for (size_t k = 0; k < listBodyLists.size(); k++)
-	{
-		cout << "list numero : " << k << " : " << listBodyLists[k].size() << endl;
-	}
-	cout << listBodyLists.size() << endl;
-	repartDone = true;
 }
 
 void CollisionDetector::BroadPhase(const vector<Body>& _bodies, const int _firstMoving)
 {
-	grid.Build(static_cast<int>(_bodies.size()), [&_bodies](const int _index) { return _bodies[_index].position; });
+	grid.Build(static_cast<int>(_bodies.size()), [&_bodies](const int index) { return _bodies[index].position; });
 
-	/* Chaque corps mobile contre les corps des 9 cellules autour */
-	pairs.clear();
-	#pragma region fonctionClean
-	
-	if (!repartDone)
-	{
-		repartBody(_bodies, 5000);
-	}
-	
-	
+	const int movingCount = static_cast<int>(_bodies.size()) - _firstMoving;
+	const int batchSize = 256;
+	const int batchCount = (movingCount + batchSize - 1) / batchSize;
 
-	for (int _index = _firstMoving; _index < static_cast<int>(_bodies.size()); ++_index)
-	{
-		const Body& _body = _bodies[_index];
-		const int _cellX = grid.CellX(grid.CellOf(_index));
-		const int _cellY = grid.CellY(grid.CellOf(_index));
-		
-	
-		for (int _y = max(_cellY - 1, 0); _y <= min(_cellY + 1, grid.GetRowCount() - 1); ++_y)
+	batchPairs.resize(batchCount);
+	for (auto& value : batchPairs) value.clear();
+
+
+	threadPool->ParallelFor(movingCount, batchSize,
+		[&](const int batch, const int begin, const int _end)
 		{
-			for (int _x = max(_cellX - 1, 0); _x <= min(_cellX + 1, grid.GetColumnCount() - 1); ++_x)
-			{
-				const int _cell = grid.CellAt(_x, _y);
-				for (int _slot = grid.CellBegin(_cell); _slot < grid.CellEnd(_cell); ++_slot)
-				{
-					const int _other = grid.ItemAt(_slot);
-					if (_other >= _firstMoving && _other <= _index)
-					{
-						continue; // Deux corps mobiles : chaque paire une seule fois. Contre un picot : toujours
-					}
-					const Body& _otherBody = _bodies[_other];
-					const float _reach = _body.radius + _otherBody.radius;
-					if (abs(_body.position.x - _otherBody.position.x) < _reach && abs(_body.position.y - _otherBody.position.y) < _reach)
-					{
-						pairs.push_back({ _index, _other }); // Un seul vector pour toutes les paires
-						//bodyCount += 1; 
-						
-					}
-					//const float _dx = _body.position.x - _otherBody.position.x;
-					//const float _dy = _body.position.y - _otherBody.position.y;
-					//
-					//if (_dx > -_reach && _dx < _reach && _dy > -_reach && _dy < _reach)
-					//{
-					//	pairs.push_back({ _index, _other });
-					//}
+			for (int i = _firstMoving + begin; i < _firstMoving + _end; ++i)
+				FindPairs(_bodies, _firstMoving, i, batchPairs[batch]);
+			//cout << this_thread::get_id() << endl;
+		});
 
-				}
-			}
-		}
-	}
-	#pragma endregion
+	pairs.clear();
+	for (const auto& v : batchPairs)
+		pairs.insert(pairs.end(), v.begin(), v.end());
 }
+
 
 void CollisionDetector::NarrowPhase(const vector<Body>& _bodies, const float _subDeltaTime)
 {

@@ -7,6 +7,7 @@
 #include <thread>
 #include <mutex>
 #include <iostream>
+#include "../Common/ThreadPool.h"
 
 using namespace std;
 
@@ -23,8 +24,8 @@ public:
 	/* _firstMoving : les corps d'avant sont fixes (les picots) et ne cherchent pas de paires eux-mêmes */
 	void BroadPhase(const vector<Body>& _bodies, const int _firstMoving);
 	void NarrowPhase(const vector<Body>& _bodies, const float _subDeltaTime);
+	void SetThreadCount(const int _count) { threadPool = make_unique<ThreadPool>(_count); }
 
-	void verifAbs(const vector<Body>& _bodies, const int _firstMoving, const int _index);
 
 	void repartBody(const vector<Body>& bodys, const int MaxBodiePerList);
 
@@ -38,14 +39,20 @@ public:
 		return static_cast<int>(contacts.size());
 	}
 
+
 private:
+
+	void FindPairs(const vector<Body>& bodies, const int firstMoving, const int index, vector<Pair>& out) const;
+
 	const PhysicsSettings& settings;
 	
 	UniformGrid grid; // Taille de cellule = diamètre du plus gros corps : deux corps en contact sont dans des cellules voisines
 	vector<Pair> pairs;
 	vector<Contact> contacts;
-	std::mutex pairsMutex;
-	vector <vector<Body>> listBodyLists;
+	//std::mutex pairsMutex;
 
-	bool repartDone = false;
+	unique_ptr<ThreadPool> threadPool;
+	vector<vector<Pair>> batchPairs;
+
+	//bool repartDone = false;
 };

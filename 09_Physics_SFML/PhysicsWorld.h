@@ -80,5 +80,5 @@ private:
 	ContactSolver solver;
 
 	bool multithreaded = false;
-	int threadCount = 1;
+	int threadCount = 5;
 };
