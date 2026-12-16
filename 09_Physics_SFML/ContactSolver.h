@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "PhysicsTypes.h"
+#include "../Common/ThreadPool.h"
 
 using namespace std;
 
@@ -18,4 +19,6 @@ public:
 
 private:
 	void SolveContact(Contact& _contact, vector<Body>& _bodies) const;
+
+	unique_ptr<ThreadPool> threadPool;
 };

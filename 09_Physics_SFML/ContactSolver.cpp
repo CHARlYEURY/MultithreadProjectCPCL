@@ -18,6 +18,7 @@ void ContactSolver::Solve(vector<Contact>& _contacts, vector<Body>& _bodies, con
 	{
 		for (Contact& _contact : _contacts)
 		{
+			//threadPool->ParallelFor();
 			SolveContact(_contact, _bodies);
 		}
 	}
@@ -27,8 +28,8 @@ __declspec(noinline) void ContactSolver::SolveContact(Contact& _contact, vector<
 {
 	Body& _a = _bodies[_contact.a];
 	Body& _b = _bodies[_contact.b];
-	//const shared_ptr<const Material> _materialA = _a.material; // On garde les matériaux vivants pendant le calcul // copie de variable trop lourde.
-	//const shared_ptr<const Material> _materialB = _b.material; 													 // copie de variable trop lourde.
+	//const shared_ptr<const Material> _materialA = _a.material;  // copie de variable trop lourde.
+	//const shared_ptr<const Material> _materialB = _b.material;  // copie de variable trop lourde.
 
 	/* Impulsion normale : cumulée et jamais négative (un contact pousse, il ne tire pas) */
 	const float _normalSpeed = Dot(_b.velocity - _a.velocity, _contact.normal);
@@ -41,10 +42,10 @@ __declspec(noinline) void ContactSolver::SolveContact(Contact& _contact, vector<
 	_b.velocity += _normalImpulse * _b.inverseMass;
 
 	/* Frottement : limité par l'impulsion normale (loi de Coulomb), coefficient moyen des deux matériaux */
-	const float _friction = sqrt(_a.material->friction * _b.material->friction);
+	//const float _friction = sqrt(_a.material->friction * _b.material->friction);
 	  // Dot est celui qui fais que la ligne clamp est lourde
 
-	const float _maxFriction = _friction * _contact.normalImpulse;
+	const float _maxFriction = _contact._friction * _contact.normalImpulse;
 	const float _oldTangent = _contact.tangentImpulse;
 	_contact.tangentImpulse = clamp(_oldTangent - _contact.normalMass * _tangentSpeed, -_maxFriction, _maxFriction); 
 	const sf::Vector2f _tangentImpulse = _tangent * (_contact.tangentImpulse - _oldTangent);
@@ -54,6 +55,8 @@ __declspec(noinline) void ContactSolver::SolveContact(Contact& _contact, vector<
 // destruction des shared_ptr extremement lourd
 
 // mettre des point d'arret pour verifier les valeurs car certain = 0 pour rien.
+
+
 
 //void ContactSolver::SolveContact(Contact& _contact, vector<Body>& _bodies) const
 //{
