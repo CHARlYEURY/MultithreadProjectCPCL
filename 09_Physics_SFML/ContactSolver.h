@@ -15,10 +15,8 @@ using namespace std;
 class ContactSolver
 {
 public:
-	void Solve(vector<Contact>& _contacts, vector<Body>& _bodies, const int _iterations) const;
+	void Solve(vector<Contact>& _contacts, vector<Body>& _bodies, const int _iterations, ThreadPool& _threadPoolRef);
 
 private:
 	void SolveContact(Contact& _contact, vector<Body>& _bodies) const;
-
-	unique_ptr<ThreadPool> threadPool;
 };

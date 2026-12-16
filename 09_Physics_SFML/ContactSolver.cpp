@@ -12,13 +12,13 @@ namespace
 	}
 }
 
-void ContactSolver::Solve(vector<Contact>& _contacts, vector<Body>& _bodies, const int _iterations) const
+void ContactSolver::Solve(vector<Contact>& _contacts, vector<Body>& _bodies, const int _iterations, ThreadPool& _threadPoolRef)
 {
 	for (int _iteration = 0; _iteration < _iterations; ++_iteration)
 	{
+		//threadPool->ParallelFor();
 		for (Contact& _contact : _contacts)
 		{
-			//threadPool->ParallelFor();
 			SolveContact(_contact, _bodies);
 		}
 	}
@@ -42,8 +42,8 @@ __declspec(noinline) void ContactSolver::SolveContact(Contact& _contact, vector<
 	_b.velocity += _normalImpulse * _b.inverseMass;
 
 	/* Frottement : limité par l'impulsion normale (loi de Coulomb), coefficient moyen des deux matériaux */
-	//const float _friction = sqrt(_a.material->friction * _b.material->friction);
-	  // Dot est celui qui fais que la ligne clamp est lourde
+	//const float _friction = sqrt(_a.material->friction * _b.material->friction); deplacement du calcul dans la narrowPhase au lieu d'etre fais 40x
+	// Dot est celui qui fais que la ligne clamp est lourde
 
 	const float _maxFriction = _contact._friction * _contact.normalImpulse;
 	const float _oldTangent = _contact.tangentImpulse;
