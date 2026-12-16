@@ -77,6 +77,7 @@ void PhysicsWorld::SetThreading(const bool _multithreaded, const int _threadCoun
 {
 	multithreaded = _multithreaded;
 	threadCount = _threadCount;
+	detector.SetThreadCount(multithreaded ? threadCount : 0);
 }
 
 string PhysicsWorld::GetModeLabel() const
@@ -96,6 +97,8 @@ void PhysicsWorld::Step(const float _deltaTime, const MouseInput& _mouse, FrameP
 	*/
 	const float _subDeltaTime = _deltaTime / settings.substeps;
 
+	
+
 	for (int _substep = 0; _substep < settings.substeps; ++_substep)
 	{
 		{
@@ -104,14 +107,17 @@ void PhysicsWorld::Step(const float _deltaTime, const MouseInput& _mouse, FrameP
 		}
 		{
 			StageScope _scope(_profile, "Broad phase");
-			detector.BroadPhase(bodies, pegCount);
+			detector.BroadPhase(bodies, pegCount);					
 		}
 		{
 			StageScope _scope(_profile, "Narrow phase");
+			//std::jthread(&CollisionDetector::NarrowPhase, &detector, bodies, _subDeltaTime);
 			detector.NarrowPhase(bodies, _subDeltaTime);
+		
 		}
 		{
 			StageScope _scope(_profile, "Solveur");
+			//std::jthread(&CollisionDetector::GetContacts, &detector, bodies, &PhysicsSettings::solverIterations, &settings);
 			solver.Solve(detector.GetContacts(), bodies, settings.solverIterations);
 		}
 		{

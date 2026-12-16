@@ -10,6 +10,8 @@
 #include "ContactSolver.h"
 #include "MaterialLibrary.h"
 #include "PhysicsTypes.h"
+#include <thread>
+#include <iostream>
 
 using namespace std;
 
@@ -78,5 +80,5 @@ private:
 	ContactSolver solver;
 
 	bool multithreaded = false;
-	int threadCount = 1;
+	int threadCount = 5;
 };
