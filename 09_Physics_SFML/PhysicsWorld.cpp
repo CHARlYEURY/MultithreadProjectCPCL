@@ -51,6 +51,8 @@ void PhysicsWorld::AddBalls(const int _count)
 	uniform_real_distribution<float> _radius(settings.minRadius, settings.maxRadius);
 	uniform_real_distribution<float> _speed(-20.0f, 20.0f);
 
+	bodies.reserve(bodies.size() + _count);
+
 	for (int _index = 0; _index < _count; ++_index)
 	{
 		const int _column = _index % _columns;
@@ -69,7 +71,7 @@ void PhysicsWorld::AddBalls(const int _count)
 		_ball.material = _ball.radius < (settings.minRadius + settings.maxRadius) * 0.5f ? materials.GetRubber() : materials.GetWood();
 		const float _hue = static_cast<float>(_column) / _columns;
 		_ball.color = sf::Color(static_cast<uint8_t>(91 + 164 * _hue), static_cast<uint8_t>(200 - 62 * _hue), static_cast<uint8_t>(238 - 147 * _hue));
-		bodies.push_back(_ball);
+		bodies.push_back(std::move(_ball));
 	}
 }
 

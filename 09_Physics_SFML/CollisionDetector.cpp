@@ -85,23 +85,22 @@ void CollisionDetector::BroadPhase(const vector<Body>& _bodies, const int _first
 	grid.Build(static_cast<int>(_bodies.size()), [&_bodies](const int index) { return _bodies[index].position; });
 
 	const int movingCount = static_cast<int>(_bodies.size()) - _firstMoving;
-	const int batchSize = 256;
+	const int batchSize = 256; // taille des lots de bodies
 	const int batchCount = (movingCount + batchSize - 1) / batchSize;
 
-	batchPairs.resize(batchCount);
-	for (auto& value : batchPairs) value.clear();
+	batchPairs.resize(batchCount); // resize par rapport au nombre de batch 
+	for (auto& value : batchPairs) value.clear(); // on clear la frame d'avant après le resize 
 
 
-	threadPool->ParallelFor(movingCount, batchSize,
+	threadPool->ParallelFor(movingCount, batchSize, // paralleFor a un waitIdl qui attend que tout les workers on fini
 		[&](const int batch, const int begin, const int _end)
 		{
 			for (int i = _firstMoving + begin; i < _firstMoving + _end; ++i)
-				FindPairs(_bodies, _firstMoving, i, batchPairs[batch]);
-			//cout << this_thread::get_id() << endl;
+				FindPairs(_bodies, _firstMoving, i, batchPairs[batch]); // ce qu'il y avait a l'origine dans cette fonction 
 		});
 
 	pairs.clear();
-	for (const auto& v : batchPairs)
+	for (const auto& v : batchPairs) // on descend d'un niveau pour ajouter toute les pairs dans un seul et unique vector Pairs
 		pairs.insert(pairs.end(), v.begin(), v.end());
 }
 
