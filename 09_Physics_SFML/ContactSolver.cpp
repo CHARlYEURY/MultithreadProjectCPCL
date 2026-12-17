@@ -26,7 +26,7 @@ void ContactSolver::Solve(vector<Contact>& _contacts, vector<Body>& _bodies,
 			const int _count = static_cast<int>(_colors.size());
 			if (_count == 0) continue;
 
-			_threadPoolRef.ParallelFor((int)_colors.size(), 1024, [&](const int _batch, const int _begin, const int _end)
+			_threadPoolRef.ParallelFor((int)_colors.size(), batchSize, [&](const int _batch, const int _begin, const int _end)
 				{
 					for (size_t _index = _begin; _index < _end; _index++)
 					{

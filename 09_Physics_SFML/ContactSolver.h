@@ -25,4 +25,5 @@ private:
 
 	vector<vector<int>> _indexColor;
 	vector<uint64_t> bodyMask;
+	const int batchSize = 1024;
 };
