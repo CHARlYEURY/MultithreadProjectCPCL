@@ -34,7 +34,7 @@ int PhysicsWindow::Run(const int _autoCaptureFrame)
 {
 	Profiler::SetThreadName("Main");
 	frameStart = chrono::steady_clock::now();
-	world.SetThreading(true, 8);
+	world.SetThreading(false, 8);
 
 	while (window.isOpen())
 	{

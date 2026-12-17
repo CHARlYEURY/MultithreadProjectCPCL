@@ -15,8 +15,14 @@ using namespace std;
 class ContactSolver
 {
 public:
-	void Solve(vector<Contact>& _contacts, vector<Body>& _bodies, const int _iterations, ThreadPool& _threadPoolRef);
+	void Solve(vector<Contact>& _contacts, vector<Body>& _bodies
+		, const int _iterations, ThreadPool& _threadPoolRef, int firstMoving);
 
 private:
 	void SolveContact(Contact& _contact, vector<Body>& _bodies) const;
+
+	void Coloring(vector<Contact>& _contact, size_t bodyCount, int firstMoving);
+
+	vector<vector<int>> _indexColor;
+	vector<uint64_t> bodyMask;
 };

@@ -118,7 +118,7 @@ void PhysicsWorld::Step(const float _deltaTime, const MouseInput& _mouse, FrameP
 		{
 			StageScope _scope(_profile, "Solveur");
 			//std::jthread(&CollisionDetector::GetContacts, &detector, bodies, &PhysicsSettings::solverIterations, &settings);
-			solver.Solve(detector.GetContacts(), bodies, settings.solverIterations, detector.GetThreadPool());
+			solver.Solve(detector.GetContacts(), bodies, settings.solverIterations, detector.GetThreadPool(), pegCount);
 		}
 		{
 			StageScope _scope(_profile, "Integration");
