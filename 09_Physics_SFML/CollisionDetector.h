@@ -39,6 +39,9 @@ public:
 		return static_cast<int>(contacts.size());
 	}
 
+	ThreadPool& GetThreadPool() {
+		return *threadPool;
+	}
 
 private:
 
