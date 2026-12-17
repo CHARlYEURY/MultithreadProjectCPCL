@@ -72,3 +72,5 @@ Mercredi aprem -> comprehension qu'il faut utiliser le coloring pour les contact
 Jeudi -> tonton claude m'explique comment je devrai créer mon coloring et son efficacité. 
 
 Passage de mono à multi avec le threadPool et le coloring qui prepare les "couleur" avant l'appel des fonction.
+
+<img width="623" height="281" alt="image" src="https://github.com/user-attachments/assets/151c0e76-89cd-41c0-bb2c-0ec06e24887d" />
