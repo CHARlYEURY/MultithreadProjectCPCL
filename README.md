@@ -25,7 +25,10 @@ Peut on créer un thread à l'avance pour assigner et l'appeler plus tard ? oui 
 
 Les captures des profileurs qui nous montre les point chaud de l'utilisation de l'UC
 
-Image
+<img width="1448" height="561" alt="image" src="https://github.com/user-attachments/assets/5660b2ef-bde2-4c8c-bb6c-8ecd2092a1fd" />
+
+<img width="1206" height="516" alt="image" src="https://github.com/user-attachments/assets/ab7fb4b1-fd90-4479-be24-a6a35261b4c2" />
+
 
 #### 16/12 
 
@@ -37,12 +40,14 @@ La charge sur le thread principale est presque diviser par deux comparer au mono
 
 BroadPhase multiThread et avec optiSolver :
 
-image
+<img width="648" height="303" alt="image" src="https://github.com/user-attachments/assets/c4335da2-4c69-42d9-8e94-5aa68bb585d9" />
+
 
 
 Sans multiThread et avec optiSolver :
 
-image
+<img width="638" height="307" alt="image" src="https://github.com/user-attachments/assets/c6ccc97c-e4e4-4008-bcd6-6556a4d8eab8" />
+
 
 Opti realiser en mono sur SolveContact : 
 
@@ -54,6 +59,10 @@ Lundi -> allègement de la fonction clamp et dot. Mercredi -> continue to MultiT
 
 Sans optiSolver :
 
-image 
+<img width="628" height="281" alt="image" src="https://github.com/user-attachments/assets/795b1348-73b1-437f-ad15-1faf0baf9b3d" />
+
+<img width="201" height="294" alt="image" src="https://github.com/user-attachments/assets/e28d6ff6-ea8c-4606-8532-4aad9dc70c2c" />
+
+<img width="206" height="290" alt="image" src="https://github.com/user-attachments/assets/881ca143-6b43-4995-bae5-33262b90e10d" />
 
 
