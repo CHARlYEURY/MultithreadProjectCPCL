@@ -65,4 +65,10 @@ Sans optiSolver :
 
 <img width="206" height="290" alt="image" src="https://github.com/user-attachments/assets/881ca143-6b43-4995-bae5-33262b90e10d" />
 
+#### 17/12
 
+Mercredi aprem -> comprehension qu'il faut utiliser le coloring pour les contact
+
+Jeudi -> tonton claude m'explique comment je devrai créer mon coloring et son efficacité. 
+
+Passage de mono à multi avec le threadPool et le coloring qui prepare les "couleur" avant l'appel des fonction.
